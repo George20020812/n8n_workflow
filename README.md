@@ -54,7 +54,7 @@
 本專案的核心功能依賴於 n8n 和 GraphRAG API，請確認它們已依序啟動。
 
 1.  **n8n 服務：**
-    * 我們預設使用 **Docker 版本的 n8n** 來管理工作流程。
+    * 我們預設使用 **Docker 版本的 n8n** 來管理工作流程。詳細配置說明參照官方github(https://github.com/n8n-io/n8n)
     * 請確認您的 n8n 服務已成功啟動，並且能夠通過 `http://host.docker.internal:5678`（或您指定的端口）訪問，以與 ngrok 的配置保持一致。
 
 2.  **GraphRAG API 服務：**
