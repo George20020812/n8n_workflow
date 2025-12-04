@@ -1,0 +1,2591 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "callback",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        1816
+      ],
+      "id": "71b1149f-afd1-4def-b88c-7a9cd34579e9",
+      "name": "接收LINE webhook",
+      "webhookId": "9bf5fec6-bee0-4398-8226-c56167b3a358"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "524aec25-7175-46a3-b523-22950b76b772",
+              "leftValue": "={{$json[\"type\"]}}",
+              "rightValue": "bot",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        1616
+      ],
+      "id": "1af14fd4-b890-4c28-b16a-9af62d100b47",
+      "name": "檢查事件類型"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU=/2aWWNxTgdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.to }}"
+            },
+            {
+              "name": "messages",
+              "value": "={{ $json.messages }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        1376
+      ],
+      "id": "25a9f05d-ad34-4723-a72f-a3da504be993",
+      "name": "傳送回覆至LINE",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "line_messages",
+          "mode": "list",
+          "cachedResultName": "line_messages"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1760,
+        1376
+      ],
+      "id": "7cae9ba4-f2eb-4f04-94f1-21e190c89444",
+      "name": "儲存Bot訊息",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "line_messages",
+          "mode": "name"
+        },
+        "columnToMatchOn": "id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1312,
+        1712
+      ],
+      "id": "75b97c53-8538-46d2-a433-c0ea390549fb",
+      "name": "儲存使用者訊息",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "mode",
+          "mode": "list",
+          "cachedResultName": "mode"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1568,
+        1040
+      ],
+      "id": "29ba8d03-10cb-4742-a4f3-722ac8524167",
+      "name": "更新 mode (QA)",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9988b5a2-6319-4d81-b377-7aabfb023644",
+              "name": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "b8b72bec-5dca-45cf-918a-30de0a1529f3",
+              "name": "timestamp",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "4aca52e4-2428-4283-838a-19d5a279e8ba",
+              "name": "mode",
+              "value": "=1",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1792,
+        1040
+      ],
+      "id": "d482c301-bacd-4305-89f8-c91539794bd3",
+      "name": "準備mode表資料(QA)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9988b5a2-6319-4d81-b377-7aabfb023644",
+              "name": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "b8b72bec-5dca-45cf-918a-30de0a1529f3",
+              "name": "timestamp",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "4aca52e4-2428-4283-838a-19d5a279e8ba",
+              "name": "mode",
+              "value": "=2",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1792,
+        1232
+      ],
+      "id": "3350807a-053c-4993-8a89-de3795e3d647",
+      "name": "準備mode表資料(simulation)"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "mode",
+          "mode": "list",
+          "cachedResultName": "mode"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1568,
+        1232
+      ],
+      "id": "a2747f87-bed0-4d4e-9196-9e42536aa4db",
+      "name": "更新 mode (simulation)",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/query/16ea7253-fd95-43d6-88a2-880931104df0",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -896,
+        1616
+      ],
+      "id": "1175a044-1a88-4bb6-8579-919739491129",
+      "name": "query"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prevItems = $(\"逐段訊息處理\").all();\n\n// 把每個 response 轉成新的物件格式\nconst output = prevItems.map(item => {\n    return {\n        json: {\n            userId: item.json.userId || \"unknown\",\n            message: item.json.response || \"\",\n            type: \"bot\",\n            timestamp: item.json.timestamp || Date.now()  // 如果沒有 timestamp 就用現在時間\n        }\n    };\n});\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        1376
+      ],
+      "id": "8ca09752-9e85-499b-845e-83a9f1611d46",
+      "name": "test"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得上游輸入資料\nconst userId = $('analyzeLineMessage').item.json.userId;\n\n// 正確取得「setCharacter」節點內容\nconst response = $('setCharacter').item.json.output?.toString() || \"\";\n\n// 每段最大字數\nconst MAX_LENGTH = 268;\n\n// 清除特殊符號\nfunction cleanText(text) {\n    return text\n        .replace(/[#*]/g, \"\")      // 移除 * #\n        .replace(/_{2,}/g, \"\")     // 移除 __ 或 ___\n        .replace(/`+/g, \"\")        // 移除 `\n        .replace(/\\\\+/g, \"\")       // 移除多餘反斜線\n        .replace(/[<>]/g, \"\")      // 移除 < >\n        .replace(/\\s+/g, \" \");     // 多空白轉一個空白\n}\n\nfunction splitMessage(text, maxLength) {\n    const messages = [];\n\n    text = cleanText(text.trim());\n\n    for (let i = 0; i < text.length; i += maxLength) {\n        let part = text.substring(i, i + maxLength)\n            .replace(/^\\n+/, \"\")\n            .replace(/\\r?\\n/g, \" \")\n            .replace(/\\u2028/g, \" \")\n            .replace(/\\u2029/g, \" \");\n\n        part = cleanText(part);\n\n        if (part.trim().length > 0) {\n            messages.push(part);\n        }\n    }\n\n    if (messages.length === 0) {\n        messages.push(text);\n    }\n\n    return messages;\n}\n\nconst messageParts = response ? splitMessage(response, MAX_LENGTH) : [\"\"];\n\n// 多段回覆（LINE push 多訊息）\nreturn messageParts.map(part => ({\n    json: {\n        userId: userId || \"unknown\",\n        response: part\n    }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        1520
+      ],
+      "id": "df62f40c-ce3a-4d7b-9f6e-5c1e004c4c1d",
+      "name": "整理回應大小"
+    },
+    {
+      "parameters": {
+        "jsCode": "const userId = $(\"analyzeLineMessage\").item.json.userId;\nconst message = $(\"analyzeLineMessage\").item.json.message;\nconst timestamp = $(\"analyzeLineMessage\").item.json.timestamp;\n\nreturn [\n  {\n    json: {\n      userId: userId,\n      message: message,\n      type: \"user\",\n      timestamp: timestamp\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        1712
+      ],
+      "id": "b6aec847-36ed-4734-877c-cdab0ca74339",
+      "name": "test1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "迴圈內處理",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        1568
+      ],
+      "id": "50fbbdf9-9769-4553-8283-05294b2fd842"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1312,
+        1520
+      ],
+      "id": "5fedf7a0-acea-4bda-a76d-c697520cc3cf",
+      "name": "逐段訊息處理"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e752e45a-ba6f-484c-8eab-65c0ef0f7a71",
+              "leftValue": "={{ $json.body.events[0].message.text }}",
+              "rightValue": "即時問答",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "3770e7e6-a5e0-48a2-9c6d-be1f85fd5cd9",
+              "leftValue": "={{ $json.body.events[0].message.text }}",
+              "rightValue": "情境模擬",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "5ef45c74-ac6e-4182-89df-8fab34f3c39e",
+              "leftValue": "={{ $json.body.events[0].message.text }}",
+              "rightValue": "導師設定",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2240,
+        1816
+      ],
+      "id": "5c77a325-73e5-4b99-bf48-42eeb06f5950",
+      "name": "是否是切換模式1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "=即時問答",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "aa407cff-20e1-420a-9393-d57a7c3aeca7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "88b95b4f-9bfa-4924-b61e-45e196d5eda3",
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "情境模擬",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "27662463-d1f7-4301-9fcf-c2b3130ba417",
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "導師設定",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2437acb4-65b3-4c86-902c-9383de57b5c9",
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "即時問答",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4f20a5b8-3192-4d02-8ca7-570e41a54750",
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "情境模擬",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "84641d82-5aef-424c-a63e-7dcbaa13890a",
+                    "leftValue": "={{ $json.body.events[0].message.text }}",
+                    "rightValue": "導師設定",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -2016,
+        1168
+      ],
+      "id": "9d816439-45de-4527-a673-38115d5c0820",
+      "name": "換到什麼模式",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c0390e2-5cbf-497d-a998-7a8ce1be2c1d",
+              "name": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "9f1fc3ec-1d7d-4020-a3f6-9e507f7f60bf",
+              "name": "timestamp",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "00ecb765-a354-467f-9164-d2054ae5f8e1",
+              "name": "message",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1344,
+        1040
+      ],
+      "id": "29fee3ec-9c99-42b6-8ffc-899bd90e29c3",
+      "name": "準備 QA 訊息1"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "qa",
+          "mode": "list",
+          "cachedResultName": "qa"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1120,
+        1040
+      ],
+      "id": "d0a0e223-12b7-42be-9fe5-2affe73a86fb",
+      "name": "寫入 QA 訊息1",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "mode",
+          "mode": "list",
+          "cachedResultName": "mode"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1568,
+        1424
+      ],
+      "id": "7adf6c28-ef15-4398-936e-d85bc3a6d4c3",
+      "name": "更新 mode (character)",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c0390e2-5cbf-497d-a998-7a8ce1be2c1d",
+              "name": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "9f1fc3ec-1d7d-4020-a3f6-9e507f7f60bf",
+              "name": "timestamp",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "00ecb765-a354-467f-9164-d2054ae5f8e1",
+              "name": "message",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1344,
+        1424
+      ],
+      "id": "784bdc67-d076-4227-91d2-628b8d140142",
+      "name": "準備 character 訊息"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "character",
+          "mode": "list",
+          "cachedResultName": "character"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1120,
+        1424
+      ],
+      "id": "95bb4d4e-bef2-43c9-bad1-273bb7fea799",
+      "name": "寫入 character 訊息",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9988b5a2-6319-4d81-b377-7aabfb023644",
+              "name": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "b8b72bec-5dca-45cf-918a-30de0a1529f3",
+              "name": "timestamp",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "4aca52e4-2428-4283-838a-19d5a279e8ba",
+              "name": "mode",
+              "value": "=3",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1792,
+        1424
+      ],
+      "id": "cc7395b0-7af0-4b41-9bf9-00ba12b94f56",
+      "name": "準備mode表資料 (character)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('接收LINE webhook').item.json.body.events[0].source.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"----以下是即時問答----\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -896,
+        1040
+      ],
+      "id": "b042504a-73e7-4fd1-8094-b7b3026a4981",
+      "name": "QA切換訊息"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('接收LINE webhook').item.json.body.events[0].source.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"----以下是情境模擬----\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1344,
+        1232
+      ],
+      "id": "23d8ddef-0efd-423d-aa2c-3c9416a99130",
+      "name": "情境模擬切換訊息"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('接收LINE webhook').item.json.body.events[0].source.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"----請進行導師設定----\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -896,
+        1424
+      ],
+      "id": "8d0e1445-0186-4da8-a0ef-baf2d958e45e",
+      "name": "character切換訊息"
+    },
+    {
+      "parameters": {
+        "jsCode": "const botMessage = $input.first().json.output\n\nconst userMessage = $(\"analyzeLineMessage\").item.json.message;\nconst userId = $(\"analyzeLineMessage\").item.json.userId;\nconst timestamp = $(\"analyzeLineMessage\").item.json.timestamp\n\n// 構建您想要的輸出格式\nconst outputData = [\n  {\n    json: {\n      userId,\n      message: userMessage, // 使用者輸入\n      type: \"user\",\n      timestamp: timestamp\n    }\n  },\n  {\n    json: {\n      userId,\n      message: botMessage, // 機器人回應\n      type: \"bot\",\n      timestamp: timestamp\n    }\n  }\n];\n\nreturn outputData;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        328,
+        1616
+      ],
+      "id": "47a3cd15-c0e9-4156-85a4-a455f503866a",
+      "name": "產生Bot回覆"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "mode",
+          "mode": "list",
+          "cachedResultName": "mode"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -2016,
+        2348
+      ],
+      "id": "0b3167d0-616f-433a-8a99-1241af5850e1",
+      "name": "select",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mode.toString() }}",
+                    "rightValue": "=1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "aa407cff-20e1-420a-9393-d57a7c3aeca7"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "580c628a-fc1d-47e7-a9cb-4c7bb47a19a5",
+                    "leftValue": "={{ $json.mode.toString() }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "23510fea-4618-45c9-9778-4e5d78675cbe",
+                    "leftValue": "={{ $json.mode.toString() }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1568,
+        2332
+      ],
+      "id": "c56ad8fc-2d72-49ba-a17a-25059e5bd051",
+      "name": "跟哪個模式講話",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得上一個節點（資料庫節點）的所有輸出項目\nconst databaseItems = $input.all();\nconst output = [];\n\nif (databaseItems.length > 0) {\n    // 提取第一個項目中的 JSON 資料\n    const userData = databaseItems[0].json;\n    \n    // 檢查 mode 欄位是否存在\n    if (userData.mode !== undefined) {\n        const modeValue = userData.mode;\n\n        // 建立一個新的輸出項目，只包含 mode 值\n        output.push({\n            json: {\n                mode: modeValue,\n                status: 'Mode Value Found'\n            }\n        });\n    } else {\n        // 找不到 mode 欄位\n        output.push({\n            json: {\n                mode: null,\n                status: 'Error: Mode column not found in database result.'\n            }\n        });\n    }\n} else {\n    // 資料庫中找不到對應的 userId\n    output.push({\n        json: {\n            mode: null,\n            status: 'Error: User ID not found in database.'\n        }\n    });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1792,
+        2348
+      ],
+      "id": "9b7dac8a-7010-4cfd-9fdb-c82f711a2076",
+      "name": "比對sql模式"
+    },
+    {
+      "parameters": {
+        "jsCode": "const webhookNode = $node[\"接收LINE webhook\"];\n\nlet payload = null;\n\nif (webhookNode?.items && webhookNode.items.length > 0) {\n    // webhook 有輸出 items，取第一筆\n    payload = webhookNode.items[0].json.body;\n} else if (webhookNode?.json?.body) {\n    // webhook 直接輸出 json\n    payload = webhookNode.json.body;\n} else {\n    // 沒有資料就返回空陣列\n    return [];\n}\n\n// 確保 payload.events 是一個陣列，並且只處理第一個事件，以配合後續節點的 $json.body.events[0] 結構\nconst event = Array.isArray(payload.events) && payload.events.length > 0 ? payload.events[0] : null;\n\nconst processedItems = [];\n\nif (event) {\n    const userId = event.source?.userId || '';\n    const type = event.message?.type || ''; // 取得訊息類型\n    const message = event.message?.text || '';\n    const timestamp = event.timestamp || Date.now();\n    \n    \n    // ** 【修改後的流程控制邏輯】 **\n    \n    // 1. 判斷是否為圖片訊息\n    if (type === 'image') {\n        \n        console.log(`[IMAGE] Received image message from userId: ${userId}. Routing to Image Download.`);\n        \n        // 輸出圖片處理所需的資料\n        processedItems.push({\n            json: {\n                userId,\n                timestamp,\n                type: 'image',\n                // 附加原始 payload，供 HTTP Request 節點使用 $json.body.events[0].message.id\n                body: payload, \n                targetRoute: 'image_download' // 設定目標路線：下載圖片\n            }\n        });\n\n    } \n    // 2. 判斷是否為有效的文字訊息 (原有的 QA/Simulation 邏輯)\n    else if (type === 'text' && message) {\n        let mode; // 1: QA, 2: Simulation, 3: New Conversation\n        let targetTable; // 'qa', 'simulation', or 'new_conversation'\n\n        // 判斷模式：\n        switch (true) {\n            case message.includes('情境模擬'):\n                mode = 2;\n                targetTable = 'simulation';\n                break;\n            case message.includes('開新對話'):\n                mode = 3;\n                targetTable = 'new_conversation';\n                break;\n            default:\n                mode = 1;\n                targetTable = 'qa';\n                break;\n        }\n\n        // 輸出文字訊息處理所需的資料\n        processedItems.push({\n            json: {\n                userId,\n                timestamp,\n                type: 'text',\n                message, \n                mode, \n                targetTable, \n                targetRoute: 'query_route' // 設定目標路線：走 Query 節點\n            }\n        });\n    }\n    // 3. 其他類型 (貼圖、影片等) 則不輸出任何項目 (流程停止)\n}\n\n// 返回所有處理後的資料項\nreturn processedItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        1772
+      ],
+      "id": "bf1e85c7-c1a2-403c-8df6-5c9b5c9c3d60",
+      "name": "analyzeLineMessage"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "table": {
+          "__rl": true,
+          "value": "character",
+          "mode": "list",
+          "cachedResultName": "character"
+        },
+        "columnToMatchOn": "userId",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1120,
+        2540
+      ],
+      "id": "694cc395-0d61-43c3-a75d-a21062da85d7",
+      "name": "更新 mode (character)1",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9988b5a2-6319-4d81-b377-7aabfb023644",
+              "name": "userId",
+              "value": "={{ $node[\"接收LINE webhook\"].json.body.events[0].source.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "b8b72bec-5dca-45cf-918a-30de0a1529f3",
+              "name": "timestamp",
+              "value": "={{ $node[\"接收LINE webhook\"].json.body.events[0].timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "4aca52e4-2428-4283-838a-19d5a279e8ba",
+              "name": "message",
+              "value": "={{ $node[\"接收LINE webhook\"].json.body.events[0].message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1344,
+        2540
+      ],
+      "id": "dcb1237c-bef4-4752-96e3-86c7d56d3b31",
+      "name": "準備mode表資料 (character)1"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "character",
+          "mode": "list",
+          "cachedResultName": "character"
+        },
+        "returnAll": true,
+        "where": {
+          "values": [
+            {
+              "column": "userId",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].source.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        -672,
+        1616
+      ],
+      "id": "a83b5bf8-f265-402f-b714-c28ad20e0ce2",
+      "name": "SelectRowsFromTable",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=性格： {{ $json.message }}\n回覆： {{$(\"query\").item.json.response}}\n請模擬指定性格，重新輸出回覆。\n不需要額外延伸話題、詢問。",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -392,
+        1512
+      ],
+      "id": "4f744dd6-ef4e-4d92-9fc0-ff2e9a71b7d7",
+      "name": "setCharacter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        1736
+      ],
+      "id": "bdcfec94-df90-4b46-9b86-993a83078c83",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('接收LINE webhook').first().json.body.events[0].source.userId }}",
+        "contextWindowLength": "=15"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        1736
+      ],
+      "id": "133061ba-27e1-42f4-a5c2-8e91aa561290",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "character",
+          "mode": "list",
+          "cachedResultName": "character"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "userId",
+              "value": "={{ $('接收LINE webhook').item.json.body.events[0].source.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySqlTool",
+      "typeVersion": 2.5,
+      "position": [
+        -192,
+        1736
+      ],
+      "id": "1000adfc-c747-40ab-a3bf-a8164b47048a",
+      "name": "Select rows from a table in MySQL",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "simulation",
+          "mode": "list",
+          "cachedResultName": "simulation"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "userId",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].source.userId }}"
+            },
+            {
+              "column": "message",
+              "value": "={{ $json.response }}"
+            },
+            {
+              "column": "timestamp",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].timestamp }}"
+            },
+            {
+              "column": "type",
+              "value": "bot"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -32,
+        2448
+      ],
+      "id": "e09af03d-5b1c-472f-b92d-83853e861425",
+      "name": "寫入simulation bot1",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "simulation",
+          "mode": "list",
+          "cachedResultName": "simulation"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "userId",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].source.userId }}"
+            },
+            {
+              "column": "message",
+              "value": "={{ $json.response }}"
+            },
+            {
+              "column": "timestamp",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].timestamp }}"
+            },
+            {
+              "column": "type",
+              "value": "bot"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -32,
+        2256
+      ],
+      "id": "81410bd2-9e84-4893-9f1f-ffabb89c2d90",
+      "name": "寫入simulation bot Ans",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "simulation",
+          "mode": "list",
+          "cachedResultName": "simulation"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "userId",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].source.userId }}"
+            },
+            {
+              "column": "message",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].message.text }}"
+            },
+            {
+              "column": "timestamp",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].timestamp }}"
+            },
+            {
+              "column": "type",
+              "value": "user"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        -1344,
+        2348
+      ],
+      "id": "ec947ea6-beb1-49b7-ac47-bb30ca8c7486",
+      "name": "寫入simulation2",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 遍歷 n8n 傳入的所有 items (每一筆資料)\nfor (const item of items) {\n  \n  // 1. 取得 output 欄位的文字\n  // 這裡假設你的上一節點變數名稱是 output，如果不是請自行修改\n  const originalText = item.json.output;\n\n  // 確保內容存在且是字串，避免報錯\n  if (originalText && typeof originalText === 'string') {\n    \n    // 2. 尋找你設定的標準模板開頭符號 \"【\" 的位置\n    const startIndex = originalText.indexOf('【');\n\n    // 3. 如果找到了 \"【\"\n    if (startIndex !== -1) {\n      // 使用 substring 切割字串：只保留從 \"【\" 開始到最後的所有內容\n      // 這樣前面的 [Used tools: ...] 就會被自動丟棄\n      item.json.output = originalText.substring(startIndex);\n    } \n    // 4. (備用方案) 如果沒找到 \"【\"，嘗試用正規表達式移除 [Used tools...]\n    else {\n      item.json.output = originalText.replace(/^\\[Used tools:[\\s\\S]*?\\]\\n\\n/, '').trim();\n    }\n  }\n}\n\n// 回傳處理好的 items 給下一個節點\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -328,
+        2444
+      ],
+      "id": "004cdccc-3590-4517-8b0b-1fccb5fa13ce",
+      "name": "修改輸出1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/query/16ea7253-fd95-43d6-88a2-880931104df0",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "=(timestamp:{{ $('接收LINE webhook').first().json.body.events[0].timestamp }})使用繁體中文，根據已有資料給我出一題選擇題，不要給我詳解，也不要回答好的。嚴格按照以下範本回應：題目：[描述]A：[描述]B：[描述]C：[描述]D：[描述]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -672,
+        2444
+      ],
+      "id": "96284979-7204-4452-b4b0-906d0605b603",
+      "name": "simulation1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3b3a1d9f-be62-43d3-93da-b3653aefa8e3",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        2348
+      ],
+      "id": "63b65f5d-de4c-454e-8261-68f4f73aeeff",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": {
+          "__rl": true,
+          "value": "simulation",
+          "mode": "list",
+          "cachedResultName": "simulation"
+        },
+        "limit": 2,
+        "sort": {
+          "values": [
+            {
+              "column": "id",
+              "direction": "DESC"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        -672,
+        2252
+      ],
+      "id": "17c1401b-30b8-420c-9194-a9400c36b8bc",
+      "name": "Select simulation message1",
+      "credentials": {
+        "mySql": {
+          "id": "hqzrNhZMoezY1tGh",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/query/16ea7253-fd95-43d6-88a2-880931104df0",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "=請跟我說答案正確或錯誤並解釋答案給我，使用者答案({{ $('接收LINE webhook').first().json.body.events[0].message.text }})題目：{{ $('Select simulation message1').all()[1].json.message }}。**回應範例：[答對或答錯][解釋答案]**"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -328,
+        2252
+      ],
+      "id": "9aeced9e-78d6-42c8-baf0-c86247d38518",
+      "name": "simulation解答1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得 LINE 文字 (若無則為空字串)\nconst text = $('接收LINE webhook').first().json.body.events[0].message.text || \"\";\n\nreturn [\n  {\n    json: {\n      // .trim() 去除前後空白\n      // /^[abcd]$/i.test(...) 會回傳 true/false (Boolean)\n      // ^ 與 $ 代表「完全符合」，i 代表「不分大小寫」\n      result: /^[abcd]$/i.test(text.trim())\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1120,
+        2348
+      ],
+      "id": "b5b27889-0db7-423b-a7e4-57ac688299d8",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU=/2aWWNxTgdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('接收LINE webhook').first().json.body.events[0].source.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"{{ $json.cleanAnswer }}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        2256
+      ],
+      "id": "042478ee-4371-4d03-a5b8-c79fd307c379",
+      "name": "傳送答案至LINE"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU=/2aWWNxTgdB04t89/1O/w1cDnyilFU="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"to\": \"{{ $('接收LINE webhook').first().json.body.events[0].source.userId }}\",\n  \"messages\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"{{ $json.cleanResponse }}\"\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        2448
+      ],
+      "id": "3bd9ecb1-cd25-47ec-8d9b-75b7d5bd58d1",
+      "name": "傳送題目至LINE"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得原始文字：跨節點從 '修改輸出1' 獲取 response 屬性\nlet text = $('修改輸出1').first().json.response || \"\";\n\ntext = text.replace(/\\[Data:\\s*[A-Za-z]+\\s*\\([^\\]]*\\)\\]/g, \"\");\n\n// 移除 Windows 換行\ntext = text.replace(/\\r/g, \"\");\n\n// 移除多餘換行（避免 \\n\\n 造成 LINE JSON 問題）\ntext = text.replace(/\\n{2,}/g, \"\\n\"); \n\n// 移除所有控制字元（避免 JSON parse 壞掉）\ntext = text.replace(/[\\x00-\\x1F\\x7F]/g, \"\");\n\n// --- 新增的格式化步驟 (插入字面上的換行符 \\n) ---\n// 目的：將連續的單行文字重新格式化為多行，以增進可讀性。\n\n// 1. 在問題結尾和第一個選項 (A：) 之間插入換行，分隔題目\ntext = text.replace('？A：', '？\\nA：'); \ntext = text.replace('?A：', '?\\nA：'); // 考慮全形和半形問號\n\n// 2. 在 B：, C：, D： 之前插入一個換行符\ntext = text.replace('B：', '\\nB：');\ntext = text.replace('C：', '\\nC：');\ntext = text.replace('D：', '\\nD：');\n\n\n// --- 舊有的 JSON 逸出 (Escaping) 步驟 ---\n// 這是最關鍵的一步：將上一步插入的所有 \\n 轉義為 \\\\n，確保 JSON 不出錯。\ntext = text\n  .replace(/\\\\/g, \"\\\\\\\\\")    // 1. 反斜線\n  .replace(/\"/g, '\\\\\"')      // 2. 雙引號\n  .replace(/\\n/g, \"\\\\n\");    // 3. 換行 (確保 Line API 接收時是安全的)\n\n\n// 輸出\nitems[0].json.cleanResponse = text;\n\n// 返回 Item\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        2448
+      ],
+      "id": "b2a174cc-19df-4da8-994d-db5640ccf026",
+      "name": "處理題目內容"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得 simulation解答1 的 response 內容\nlet text = $('simulation解答1').first().json.response || \"\"; \n\ntext = text.replace(/\\[Data:\\s*[A-Za-z]+\\s*\\([^\\]]*\\)\\]/g, \"\");\n// --- JSON 逸出 (Escaping) 步驟 ---\n// 確保內容中的換行符不會破壞 Line Push 請求的 JSON 結構\ntext = text\n  .replace(/\\\\/g, \"\\\\\\\\\")    // 1. 反斜線 (變成 \\\\)\n  .replace(/\"/g, '\\\\\"')      // 2. 雙引號 (變成 \\\")\n  .replace(/\\n/g, \"\\\\n\");    // 3. 換行 (變成 \\n)\n\n// 輸出：將清理並轉義後的字串放入 Item 中\nitems[0].json.cleanAnswer = text;\n\n// 返回 Item\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        2256
+      ],
+      "id": "b1ec248d-2b2c-47cb-bd47-9db1022f8db4",
+      "name": "處理答案內容"
+    },
+    {
+      "parameters": {
+        "url": "=https://api-data.line.me/v2/bot/message/{{$json.body.events[0].message.id}}/content",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU="
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -896,
+        1956
+      ],
+      "id": "3c680cb4-4838-4420-b423-ae9c9de4784d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Analyze image in Google Gemini",
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemma-3-27b-it",
+          "cachedResultName": "models/gemma-3-27b-it"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text_Input', ``, 'string') }}",
+        "imageUrls": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL_s_', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "b9183a7c-a2e3-4b37-8a95-0a281d47b414",
+      "name": "IMG",
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "position": [
+        272,
+        2076
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Analyze video in Google Gemini",
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-2.0-flash-lite",
+          "cachedResultName": "models/gemini-2.0-flash-lite"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text_Input', ``, 'string') }}",
+        "videoUrls": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL_s_', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "230ac5a2-4fa2-498c-be7b-1e6fbf0b826c",
+      "name": "VIDEO",
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "position": [
+        400,
+        2076
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Analyze audio in Google Gemini",
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-2.0-flash-lite",
+          "cachedResultName": "models/gemini-2.0-flash-lite"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text_Input', ``, 'string') }}",
+        "audioUrls": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL_s_', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "b3676497-498e-45a5-93e0-121ae10c6d73",
+      "name": "AUDIO",
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "position": [
+        528,
+        2076
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Analyze document in Google Gemini",
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-2.0-flash-lite",
+          "cachedResultName": "models/gemini-2.0-flash-lite"
+        },
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text_Input', ``, 'string') }}",
+        "documentUrls": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL_s_', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "aa26c72a-63da-40d5-942e-9f96b8e36930",
+      "name": "DOCUMENT",
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "position": [
+        656,
+        2076
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "inputType": "binary",
+        "binaryPropertyName": "={{ $input.item.binary.data }}"
+      },
+      "id": "43c07e65-ec46-4118-8c80-25d96bd0e989",
+      "name": "Upload a file",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "position": [
+        -672,
+        1956
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c51e91b2-0bc3-41f7-ad20-6553a1f16a4f",
+              "name": "file.url",
+              "type": "string",
+              "value": "={{ $json.fileUri }}"
+            },
+            {
+              "id": "4c088e7c-ed7c-48df-a448-e6107ca58fd9",
+              "name": "mimeType",
+              "type": "string",
+              "value": "={{ $json.mimeType }}"
+            },
+            {
+              "id": "f42c8d66-936e-41eb-8705-c0adc22fffa2",
+              "name": "sessionId",
+              "value": "={{ $('接收LINE webhook').first().json.body.events[0].message.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f128c36-79ef-410b-acb0-fcbf00aa439f",
+      "name": "File data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -328,
+        1956
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "contextWindowLength": 15
+      },
+      "id": "ad729e62-119b-4922-9bbe-f0c5a4f8d323",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        144,
+        2076
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=分析連結中的圖片： {{ $json.file.url }}",
+        "options": {
+          "systemMessage": "=#任務：清晰、簡潔、簡潔地回答使用者的問題。\n#檔案處理\n若有附加檔案，請根據檔案類型{{ $json.mimeType }}需要使用外部功能或工具來完成任務。工具選項如下：IMG, AUDIO, VIDEO, DOCUMENT。\n##只要這些資源能夠幫助您更好地回答使用者的問題，您就可以獨立使用這些資源，而無需事先徵得許可。如果您掌握的資訊不足以回答問題，請直接詢問所需數據。積極主動地提供協助，並始終專注於提供實用且易於理解的解決方案。\n##只能使用繁體中文"
+        }
+      },
+      "id": "fd584a59-ea7c-46b3-b5d0-8b5288987dfa",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        264,
+        1852
+      ],
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        16,
+        2076
+      ],
+      "id": "76efbcce-9bb2-4a83-a7e6-f26ebb385c09",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UoCW83RBD8MXypfC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bcb24e7f-7784-44e6-b4a6-8cc38c85bc05",
+              "leftValue": "={{$json.targetRoute}}",
+              "rightValue": "image_download",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        1772
+      ],
+      "id": "dc9577c3-d44e-4ab9-bb53-a9d1e17ceba5",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/push",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "=Authorization",
+              "value": "Bearer uYs4BEz3OHBvrTksUNRiTL341srq8ycUZ7qa4ln5a4whGZm6tELlXw1U5TsfTUnTzD0FTbWMjSp5Fdw6lstNoh7UoI7d2gB/1Au6HnodpSqwy4JdT5L9LY0hkVNzjhbPMGKLijx8RBkVr488f+YAhAdB04t89/1O/w1cDnyilFU=/2aWWNxTgdB04t89/1O/w1cDnyilFU="
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1088,
+        1956
+      ],
+      "id": "c9b457ee-7daa-4635-aed7-5ec5dbeae861",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得輸入項目\nconst item = $input.item;\n\n// 取得 AI 輸出的文字\nconst aiOutput = item.json.output;\n\n// ---- 正確取得 Webhook 節點的 userId ----\nlet userId = '';\ntry {\n  userId = $node[\"接收LINE webhook\"].json.body.events[0].source.userId;\n} catch (e) {\n  throw new Error(\"無法從 '接收LINE webhook' 節點中獲取 User ID: \" + e.message);\n}\n\n// ---- 修正：將 aiOutput 放入 text ----\nlet text = aiOutput || \"\";\n\n// 移除 Windows 換行\ntext = text.replace(/\\r/g, \"\");\n\n// 移除多餘換行（避免 \\n\\n 造成 LINE JSON 問題）\ntext = text.replace(/\\n{2,}/g, \"\\n\");\n\n// 移除所有控制字元（避免 JSON parse 壞掉）\ntext = text.replace(/[\\x00-\\x1F\\x7F]/g, \"\");\n\n// 新增：移除 *(米字號)\ntext = text.replace(/\\*/g, \"\");\n\n// ---- 組出 LINE API 的 payload ----\nconst linePayload = {\n  to: userId,\n  messages: [\n    {\n      type: \"text\",\n      text: text   // ← 用處理後的 text\n    }\n  ]\n};\n\n// ---- 回傳 ----\nreturn [{ json: linePayload }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        1956
+      ],
+      "id": "c0a6fee9-28cf-499e-a6d9-6996bc9978e4",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 取得 webhook 資料與 userId\nconst webhookData = $(\"接收LINE webhook\").first().json;\nconst userId = webhookData.body.events[0].source.userId;\n\n// 取得 test 節點的訊息，合併成一個完整字串\nlet fullText = $(\"test\").all()\n    .map(item => item.json.message)\n    .join(\"\\n\");\n\n// 清理所有 [Data: ...] 標記，換行、* 號等\nfullText = fullText\n    .replace(/\\[Data:[^\\]]*\\]/gi, \"\")  // 移除 [Data: ...]\n    .replace(/\\r/g, \"\")\n    .replace(/\\n{2,}/g, \"\\n\")\n    .replace(/\\*/g, \"\")\n    .trim();\n\n// 分割成段落（可依需要改成每 N 個字分批）\nconst paragraphs = fullText.split(\"\\n\");\n\n// 加上編號\nconst numberedMessages = paragraphs.map((text, idx) => ({\n    type: \"text\",\n    text: `[${idx + 1}/${paragraphs.length}] ${text}`\n}));\n\n// 分批，每批最多 5 條\nconst batchSize = 5;\nconst batches = [];\nfor (let i = 0; i < numberedMessages.length; i += batchSize) {\n    batches.push(numberedMessages.slice(i, i + batchSize));\n}\n\n// 回傳批次\nreturn batches.map(batch => ({\n    json: {\n        to: userId,\n        messages: batch\n    }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        1376
+      ],
+      "id": "0388a98e-2f37-4533-b61f-68127d9c8454",
+      "name": "LINE 訊息整理與分批推送"
+    }
+  ],
+  "connections": {
+    "接收LINE webhook": {
+      "main": [
+        [
+          {
+            "node": "是否是切換模式1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "檢查事件類型": {
+      "main": [
+        [
+          {
+            "node": "整理回應大小",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "test1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "傳送回覆至LINE": {
+      "main": [
+        []
+      ]
+    },
+    "儲存Bot訊息": {
+      "main": [
+        [
+          {
+            "node": "LINE 訊息整理與分批推送",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "更新 mode (QA)": {
+      "main": [
+        [
+          {
+            "node": "準備 QA 訊息1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "準備mode表資料(QA)": {
+      "main": [
+        [
+          {
+            "node": "更新 mode (QA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "準備mode表資料(simulation)": {
+      "main": [
+        [
+          {
+            "node": "更新 mode (simulation)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "更新 mode (simulation)": {
+      "main": [
+        [
+          {
+            "node": "情境模擬切換訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "query": {
+      "main": [
+        [
+          {
+            "node": "SelectRowsFromTable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "test": {
+      "main": [
+        [
+          {
+            "node": "儲存Bot訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "整理回應大小": {
+      "main": [
+        [
+          {
+            "node": "逐段訊息處理",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "test1": {
+      "main": [
+        [
+          {
+            "node": "儲存使用者訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "迴圈內處理": {
+      "main": [
+        [
+          {
+            "node": "逐段訊息處理",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "逐段訊息處理": {
+      "main": [
+        [
+          {
+            "node": "test",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "迴圈內處理",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "是否是切換模式1": {
+      "main": [
+        [
+          {
+            "node": "換到什麼模式",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "select",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "換到什麼模式": {
+      "main": [
+        [
+          {
+            "node": "準備mode表資料(QA)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "準備mode表資料(simulation)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "準備mode表資料 (character)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "準備 QA 訊息1": {
+      "main": [
+        [
+          {
+            "node": "寫入 QA 訊息1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "寫入 QA 訊息1": {
+      "main": [
+        [
+          {
+            "node": "QA切換訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "更新 mode (character)": {
+      "main": [
+        [
+          {
+            "node": "準備 character 訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "準備 character 訊息": {
+      "main": [
+        [
+          {
+            "node": "寫入 character 訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "寫入 character 訊息": {
+      "main": [
+        [
+          {
+            "node": "character切換訊息",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "準備mode表資料 (character)": {
+      "main": [
+        [
+          {
+            "node": "更新 mode (character)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "產生Bot回覆": {
+      "main": [
+        [
+          {
+            "node": "檢查事件類型",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "select": {
+      "main": [
+        [
+          {
+            "node": "比對sql模式",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "跟哪個模式講話": {
+      "main": [
+        [
+          {
+            "node": "analyzeLineMessage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "寫入simulation2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "準備mode表資料 (character)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "比對sql模式": {
+      "main": [
+        [
+          {
+            "node": "跟哪個模式講話",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analyzeLineMessage": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "更新 mode (character)1": {
+      "main": [
+        []
+      ]
+    },
+    "準備mode表資料 (character)1": {
+      "main": [
+        [
+          {
+            "node": "更新 mode (character)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SelectRowsFromTable": {
+      "main": [
+        [
+          {
+            "node": "setCharacter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "setCharacter": {
+      "main": [
+        [
+          {
+            "node": "產生Bot回覆",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "setCharacter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "setCharacter",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select rows from a table in MySQL": {
+      "ai_tool": [
+        [
+          {
+            "node": "setCharacter",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "寫入simulation bot1": {
+      "main": [
+        [
+          {
+            "node": "處理題目內容",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "寫入simulation bot Ans": {
+      "main": [
+        [
+          {
+            "node": "處理答案內容",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "寫入simulation2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "修改輸出1": {
+      "main": [
+        [
+          {
+            "node": "寫入simulation bot1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "simulation1": {
+      "main": [
+        [
+          {
+            "node": "修改輸出1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Select simulation message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "simulation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select simulation message1": {
+      "main": [
+        [
+          {
+            "node": "simulation解答1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "simulation解答1": {
+      "main": [
+        [
+          {
+            "node": "寫入simulation bot Ans",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "處理題目內容": {
+      "main": [
+        [
+          {
+            "node": "傳送題目至LINE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "處理答案內容": {
+      "main": [
+        [
+          {
+            "node": "傳送答案至LINE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IMG": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VIDEO": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUDIO": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DOCUMENT": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "File data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "File data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LINE 訊息整理與分批推送": {
+      "main": [
+        [
+          {
+            "node": "傳送回覆至LINE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3473888dc7733522608d9710b64171099806ede243506efc03007e71c21e38bc"
+  }
+}
